@@ -19,7 +19,7 @@ A handoff-ready reference deployment package for a two-tier web application. It 
 
 ## Quick start
 1. Install Terraform and configure AWS credentials with a least-privilege deployment identity.
-2. Copy `terraform/terraform.tfvars.example` to `terraform/terraform.tfvars` and set the region, valid AMI ID, alert email, and unique name prefix.
+2. Copy `terraform/terraform.tfvars.example` to `terraform/terraform.tfvars` and set the region, valid AMI ID, validated ACM certificate ARN, alert email, and unique name prefix.
 3. Configure an encrypted, access-controlled remote Terraform state backend before using this beyond a disposable test environment. Do not commit state files or real tfvars.
 4. From the `terraform` directory run:
 
