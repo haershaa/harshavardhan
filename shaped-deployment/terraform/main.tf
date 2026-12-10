@@ -189,7 +189,7 @@ resource "aws_lb_listener" "https" {
   load_balancer_arn = aws_lb.app.arn
   port              = 443
   protocol          = "HTTPS"
-  certificate_arn   = aws_acm_certificate_validation.placeholder.certificate_arn
+  certificate_arn   = var.certificate_arn
 
   default_action {
     type             = "forward"
@@ -197,13 +197,6 @@ resource "aws_lb_listener" "https" {
   }
 }
 
-# Supply a validated ACM certificate ARN via the variable below.
-resource "aws_acm_certificate" "placeholder" {
-  domain_name       = "example.invalid"
-  validation_method = "DNS"
-  lifecycle { create_before_destroy = true }
-  tags = { Name = "${local.name}-placeholder-do-not-use" }
-}
 
 resource "aws_iam_role" "ec2" {
   name = "${local.name}-ec2-role"
@@ -242,11 +235,17 @@ resource "aws_launch_template" "app" {
     #!/bin/bash
     set -eux
     dnf install -y nginx
+    cat > /etc/nginx/conf.d/default.conf <<'NGINX'
+    server {
+      listen 8080;
+      server_name _;
+      location = /health { return 200 'ok'; add_header Content-Type text/plain; }
+      location / { root /usr/share/nginx/html; index index.html; }
+    }
+    NGINX
     cat > /usr/share/nginx/html/index.html <<'HTML'
     <h1>Two-tier application deployment</h1><p>Replace this page with the approved application.</p>
     HTML
-    # For this demo only: nginx listens on port 80. Configure the AMI/app
-    # to listen on target port 8080 and expose /health before deployment.
     systemctl enable --now nginx
   EOF
   )
