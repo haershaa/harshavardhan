@@ -61,3 +61,8 @@ variable "db_instance_class" {
   type        = string
   default     = "db.t3.micro"
 }
+
+variable "certificate_arn" {
+  description = "ARN of an ACM certificate validated for the application DNS name."
+  type        = string
+}
